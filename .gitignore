@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pdb
+*.sqlite*
+*.db
+*.events.jsonl
+.env*
+.venv/
+trial/
+batches/
+/work/
+proof*.json
+/*.pyz

@@ -1,0 +1,114 @@
+{
+  "version": 3,
+  "project": "EEV-REPLAY",
+  "parallel": 1,
+  "rules": [
+    "只处理工作副本。原件、外部工具和正式工程只读。",
+    "保留历史进度。报告计数不能证明位号唯一、硬件兼容或制造合格。"
+  ],
+  "cards": [
+    {
+      "id": "A1",
+      "mode": "check",
+      "goal": "核对历史快照三页计数和采样电阻记录。只证明读回文件内容。",
+      "need": [],
+      "read": [
+        "readback.json"
+      ],
+      "write": [],
+      "locks": [],
+      "tries": 1,
+      "checks": [
+        {
+          "file": "readback.json",
+          "ptr": "",
+          "eq": [
+            {
+              "Page": "P1.esch2",
+              "Count": 20,
+              "Resistors": [
+                "R1",
+                "R2"
+              ]
+            },
+            {
+              "Page": "P2.esch2",
+              "Count": 21,
+              "Resistors": []
+            },
+            {
+              "Page": "P3.esch2",
+              "Count": 8,
+              "Resistors": []
+            }
+          ]
+        }
+      ],
+      "review": []
+    },
+    {
+      "id": "A2",
+      "mode": "work",
+      "goal": "把三页读回汇总为 summary.json。目标 53，共计 saved、差额 remaining、可否放行 release。最易错处是把已放置当成已验证。异常保留原始读回，丢弃草稿前先留证。",
+      "need": [
+        "A1"
+      ],
+      "read": [
+        "readback.json"
+      ],
+      "write": [
+        "summary.json"
+      ],
+      "locks": [
+        "summary"
+      ],
+      "tries": 2,
+      "checks": [
+        {
+          "file": "summary.json",
+          "ptr": "/saved",
+          "eq": 49
+        },
+        {
+          "file": "summary.json",
+          "ptr": "/remaining",
+          "eq": 4
+        },
+        {
+          "file": "summary.json",
+          "ptr": "/release",
+          "eq": false
+        }
+      ],
+      "review": [
+        "用原始三页读回重新求和并核对 53 的差额"
+      ]
+    },
+    {
+      "id": "A3",
+      "mode": "external",
+      "goal": "实际工程操作及放行由人另行审批，示例到此停止。",
+      "need": [
+        "A2"
+      ],
+      "read": [
+        "summary.json"
+      ],
+      "write": [],
+      "locks": [
+        "eda"
+      ],
+      "tries": 1,
+      "checks": [
+        {
+          "file": "summary.json",
+          "ptr": "/release",
+          "eq": false
+        }
+      ],
+      "review": [
+        "需独立授权及现场证据"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "Page": "P1.esch2",
+    "Count": 20,
+    "Resistors": [
+      "R1",
+      "R2"
+    ]
+  },
+  {
+    "Page": "P2.esch2",
+    "Count": 21,
+    "Resistors": []
+  },
+  {
+    "Page": "P3.esch2",
+    "Count": 8,
+    "Resistors": []
+  }
+]

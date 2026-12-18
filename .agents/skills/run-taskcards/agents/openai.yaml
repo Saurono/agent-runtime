@@ -1,0 +1,4 @@
+interface:
+  display_name: "知械造境 · 任务卡"
+  short_description: "拆分可验收任务，按依赖接续执行，独立验收并核算用量与返工成本"
+  default_prompt: "用 $run-taskcards 按任务卡推进当前项目，先核对已有进度和证据，再执行首个可做项。"

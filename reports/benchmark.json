@@ -1,0 +1,34 @@
+{
+  "native_available": true,
+  "rounds": 9,
+  "scope": "in-memory filter incl. SHA256, excludes model and file IO",
+  "cases": [
+    {
+      "input": "100k-lines",
+      "bytes": 2499986,
+      "matches": 1,
+      "equal": true,
+      "python_ms": 17.629,
+      "auto_ms": 4.273,
+      "ratio": 4.13
+    },
+    {
+      "input": "long-lines",
+      "bytes": 3200700,
+      "matches": 100,
+      "equal": true,
+      "python_ms": 4.173,
+      "auto_ms": 4.272,
+      "ratio": 0.98
+    },
+    {
+      "input": "unicode",
+      "bytes": 570019,
+      "matches": 1,
+      "equal": true,
+      "python_ms": 6.298,
+      "auto_ms": 6.475,
+      "ratio": 0.97
+    }
+  ]
+}

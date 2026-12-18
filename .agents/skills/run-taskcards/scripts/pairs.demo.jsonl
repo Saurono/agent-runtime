@@ -1,0 +1,4 @@
+{"case":"A","group":"baseline","task":"修复空输入","acceptance":"回归套件 v1","wall_seconds":40,"total_tokens":800,"first_pass":true,"final_error":false}
+{"case":"A","group":"candidate","task":"修复空输入","acceptance":"回归套件 v1","wall_seconds":30,"total_tokens":500,"first_pass":true,"final_error":false}
+{"case":"B","group":"baseline","task":"补充边界测试","acceptance":"覆盖清单 v2","wall_seconds":60,"total_tokens":1200,"first_pass":false,"final_error":true}
+{"case":"B","group":"candidate","task":"补充边界测试","acceptance":"覆盖清单 v2","wall_seconds":50,"total_tokens":700,"first_pass":false,"final_error":false}
