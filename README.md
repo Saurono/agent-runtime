@@ -1,7 +1,7 @@
 # 知械造境 · Agent Runtime 1.1.0
 [部署与验收](DEPLOYMENT.md) · [项目更新维护手册](MAINTENANCE.md) · [项目状态与交接](PROJECT-STATE.md) · [变更记录](CHANGELOG.md)
 
-[开源许可](LICENSE) · `Apache-2.0 OR GPL-3.0-only`
+[开源许可](LICENSE) · `GPL-3.0-only`
 
 ## 项目介绍
 
@@ -210,9 +210,8 @@ python -B -m unittest discover -s tests -v
 
 ## 开源许可
 
-Agent Runtime 采用双许可，使用者可**任选一种**，按所选协议履行义务。
+Copyright © 2026 Saurono and Agent Runtime contributors.
 
-- [Apache License 2.0](LICENSES/Apache-2.0.txt) 允许商用和闭源分发。分发时随附协议副本，标明修改，按协议保留适用的声明与归属信息。
-- [GNU GPL v3](LICENSES/GPL-3.0-only.txt) 仅限第 3 版，允许商用。分发受该协议覆盖的修改版时，须按 GPL v3 授权受覆盖的作品，并按规定提供对应源码。
+Agent Runtime 仅按 [GNU 通用公共许可证第 3 版](LICENSE)（`GPL-3.0-only`）授权。允许商业使用。分发受协议覆盖的修改版时，须遵守 GPL v3 的授权和对应源码提供要求。第三方组件保留各自的许可及声明。
 
-授权声明见 [LICENSE](LICENSE)。第三方组件沿用各自的许可。使用旧版发行包时，请同时核对该版本所附的声明和文件。
+本次变更不撤销此前已经授予的权利。历史版本请核对相应提交及发行文件的授权说明。
