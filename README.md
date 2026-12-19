@@ -1,7 +1,9 @@
 # 知械造境 · Agent Runtime 1.1.0
-[部署与验收](DEPLOYMENT.md) · [维护与回滚](MAINTENANCE.md) · [变更记录](CHANGELOG.md)
+[部署与验收](DEPLOYMENT.md) · [项目更新维护手册](MAINTENANCE.md) · [项目状态与交接](PROJECT-STATE.md) · [变更记录](CHANGELOG.md)
 
 **Agent Runtime 默认全局使用。** Windows 全用户安装一次后，每个项目都能直接调用 `agent-runtime`。平时直接告诉 Agent 要完成什么，由 Agent 根据任务自动判断是否使用任务卡。无需逐项目安装，也无需每次指定 `$run-taskcards`。
+
+运行时负责计划校验、执行记录、独立复核和用量核对。它不会常驻后台、自动扫描所有项目或主动调用模型。工具版本为 1.1.0，任务卡计划协议仍为 v3。
 
 ## 什么时候使用任务卡
 
@@ -41,6 +43,16 @@ agent-runtime install $HOME
 > 简单任务直接完成。需要拆分验收、批量核验、断点接续或跨 Agent 交接时，自动使用 run-taskcards。先核对当前项目和已有进度，保留人工审批边界。
 
 仅在需要随仓库分发独立规则时，才在项目根目录执行 `agent-runtime install .`。该命令只复制项目 Skill。各项目的计划、SQLite 状态与证据分别存放，不放进全局安装目录。
+
+## 日常使用与故障定位
+
+| 场景 | 操作 |
+|---|---|
+| 换项目或继续旧批次 | 切到对应工作目录，先用 `agent-runtime brief .\trial\plan.json` 核对进度。替换为实际计划路径，避免重复初始化 |
+| 找不到命令或版本不对 | 运行 `Get-Command agent-runtime -All`。Windows 全用户安装默认命中 `C:\Program Files\AgentRuntime-1.1.0\agent-runtime.cmd`。刷新登录环境并检查旧入口 |
+| 命令可用但 Agent 没有接续任务 | 检查客户端加载的全局规则、项目约束与批次路径。MCP 服务按计划和角色绑定，换批次后更新配置 |
+| 只需单文件或使用 Linux | 下载同版本 Release 的 pyz。用 Python 3.11+ 执行 `python3 -B AgentRuntime-1.1.0.pyz doctor`，其他子命令同理。仓库 `release/` 保留旧版文件 |
+| 升级、回滚或卸载 | 先停止写入并备份整个批次，按[部署指南](DEPLOYMENT.md)操作。系统程序、用户 Skill 和各批次数据分开维护 |
 
 ## 需要任务卡时再创建批次
 
@@ -170,4 +182,8 @@ python -B -m unittest discover -s tests -v
 
 单文件独立运行时默认用 Python。导出完整版和项目 Skill 随附 Windows x64 Rust 筛选模块。仅在平台、文件摘要、编码和行密度合适时启用。中文和超长行回退到 Python。可设置 AR_PURE_PYTHON=1 禁用。重新编译用 native/compile.ps1。若新构建摘要改变，审核后同步更新 accelerate.py 的预期摘要。使用 build.py 可重新打包，源文件与项目 Skill 副本不一致时拒绝构建。
 
-验收记录见 reports/acceptance.md 与 reports/benchmark.json。所有性能数字只对相应测试用例有效。
+## 更新与维护
+
+新维护者从 [项目状态与交接](PROJECT-STATE.md) 开始，再按 [项目更新维护手册](MAINTENANCE.md) 定位模块、同步 Skill、运行回归、构建、发布或回滚。计量口径见 [MEASURE.md](MEASURE.md)。历史报告 [acceptance.md](reports/acceptance.md) 和 [benchmark.json](reports/benchmark.json) 仅代表各自测试时的结果。
+
+已发布的 pyz 内文档随版本固定，解包后可能缺少维护手册。请查阅 [GitHub 主分支维护手册](https://github.com/Saurono/agent-runtime/blob/main/MAINTENANCE.md) 获取最新交接说明。

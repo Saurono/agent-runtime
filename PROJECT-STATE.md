@@ -1,10 +1,16 @@
-# Agent Runtime 1.0.0
+# Agent Runtime v1.1.0 · 项目交接
 
-2026-12-18。任务卡 v3 运行时的独立发布目录，旧版 taskcard-v3 与原工程不变。协议 version=3，工具版本 1.0.0。主入口为单文件应用或 src/runtime.py。
+**2026-12-19 已结项。** Windows 系统级部署和普通权限实机验收已完成。[正式发布](https://github.com/Saurono/agent-runtime/releases/tag/v1.1.0) 对应提交 `2955e2384f481326a31a2f9f4fe71bccf6192b49e9dadf7eb632dd96c83603fb`。之后的文档修订保留在 main，未改动原标签或附件。
 
-## 状态
+## 后续模型从这里开始
 
-- 已完成 Python CLI、SQLite、JSON Schema、项目级 Skill、MCP stdio、可选 Rust 高密度短行筛选、预算与独立验收。验收数据见 reports。
-- 真实任务接续时仅登记新的批次目录和获准的项目状态。运行数据库与证据不进入发布包。
-- 尚未在个人云端目录安装。没有注册常驻服务或远程模型。没有对外发布或更改全局规则。
-- 下一阶段按同任务、同输入、同模型和同验收条件采集配对样本。验收门槛保持一致，重试和所有角色的消耗计入分母。
+1. 核对仓库身份 `Saurono/agent-runtime`、分支、提交和未提交改动。阅读 [README](README.md)、[更新维护手册](MAINTENANCE.md)、[变更记录](CHANGELOG.md) 和目标模块测试。不要依赖历史聊天。
+2. 运行时跨项目全局使用。Agent 自动判断，简单任务直接完成。已有任务卡先读目标项目自己的批次状态。任务卡 v3、审批边界与独立复核保持不变。
+3. Windows 为系统安装与实机验收平台，Linux 验证 Python 路径。后续不安排 macOS 工作。新需求单独立项，未指定时不自动升版或发布。
+
+## 可核查的基线
+
+- Windows Python 3.13.17、SQLite 3.50.4，52 项测试通过。机器 PATH 和普通权限调用已验证。Linux Python 3.12.16、3.13.5 分别通过 52 项。演示为 49 项保存、4 项待核、release=false。
+- Release 附件为 Setup.zip、pyz 和 SHA256SUMS。三项已读回核对。pyz SHA-256 为 `95815fcdc9b600a6170d6db8d03c250825dcd0e99cc56ebf22aadf9e5276344b`。
+- 已知限制：嵌套 Codex 沙箱曾报错误 87，直接执行正常。Windows 与 Linux ZIP 平台标志不同。当时未取得该提交的 Actions 运行记录，手动测试不代表 CI 状态。Python 3.15 前需处理 src/tc.py 的 is_reserved 弃用提示。
+- 下一次发版前核对安装包包装脚本是否已纳入版本控制。不要用真实任务、凭据或个人绝对路径作样本。

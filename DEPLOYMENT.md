@@ -18,19 +18,17 @@ Get-FileHash .\AgentRuntime-1.1.0.pyz -Algorithm SHA256
 记录构建摘要。停止旧 MCP，按维护指南备份批次。将已审查的 windows_install.py 与新 pyz 放到仅管理员可写的暂存目录，在该目录用管理员 PowerShell 执行。下面的解释器路径按实际安装调整。
 
 ```powershell
-$py = 'C:\Program Files\Python312\python.exe'
+$py = 'C:\Program Files\Python313\python.exe'
 & $py -I -B .\windows_install.py --sha256 (Read-Host '输入构建时记录的 SHA256')
 ```
 
 安装器拒绝覆盖已有目录，在 Program Files 下创建 AgentRuntime-1.1.0，验证 doctor 和 demo 后追加机器 Path。无常驻服务。注销重登后用普通账户运行 Get-Command agent-runtime、agent-runtime --version、agent-runtime doctor 和 agent-runtime demo，确认命中新版、版本 1.1.0、ready 为 true，演示结果见下文。批次继续放在各用户有写权限的位置。现有客户端需要重新生成配置并重连。
 
-回滚时停止相关进程，在同一管理员环境运行 `& $py -I -B .\windows_install.py --uninstall`，注销重登，恢复旧 MCP 配置。保留原解释器直到卸载完成。卸载不清理任何批次。
-
-# Agent Runtime 部署与验收
+回滚时停止相关进程。使用安装包的用户应进入原解压目录，使用源码的用户应进入安装脚本所在目录。以管理员身份将 `$py` 设为安装时的全用户解释器路径，运行 `& $py -I -B .\windows_install.py --uninstall`，注销重登，恢复旧 MCP 配置。保留原解释器直到卸载完成。卸载不清理任何批次。
 
 ## 选择运行方式
 
-在已解压的源码根目录执行下列 PowerShell 命令。Python 3.11 或以上即可。只需跑任务时使用 release 里的单文件，开发时使用 src/runtime.py。Windows x64 的可选 Rust 模块只在相应文件存在、摘要匹配且输入适合时加载。设置环境变量 AR_PURE_PYTHON=1 可禁用。Linux 使用 Python 路径。
+在已解压的源码根目录执行下列 PowerShell 命令。Python 3.11 或以上即可。只需跑任务时使用 [GitHub Release](https://github.com/Saurono/agent-runtime/releases/tag/v1.1.0) 附件中的同版本单文件，开发时使用 src/runtime.py。Windows x64 的可选 Rust 模块只在相应文件存在、摘要匹配且输入适合时加载。设置环境变量 AR_PURE_PYTHON=1 可禁用。Linux 使用 Python 路径。
 
 ```powershell
 $AR = (Resolve-Path .\AgentRuntime-1.1.0.pyz).Path
