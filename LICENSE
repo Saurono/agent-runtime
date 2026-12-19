@@ -1,0 +1,15 @@
+Agent Runtime
+Copyright (c) 2026 Saurono and Agent Runtime contributors
+
+SPDX-License-Identifier: Apache-2.0 OR GPL-3.0-only
+
+Unless explicitly stated otherwise, the copyright holders license their
+contributions to Agent Runtime under either of the following licenses,
+at your option:
+
+  * Apache License, Version 2.0 (LICENSES/Apache-2.0.txt)
+  * GNU General Public License, version 3 only (LICENSES/GPL-3.0-only.txt)
+
+You may choose either license. You do not have to comply with both for
+the same use of the project. Third-party components retain their own
+licenses and notices.

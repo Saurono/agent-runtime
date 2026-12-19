@@ -1,6 +1,8 @@
 # 知械造境 · Agent Runtime 1.1.0
 [部署与验收](DEPLOYMENT.md) · [项目更新维护手册](MAINTENANCE.md) · [项目状态与交接](PROJECT-STATE.md) · [变更记录](CHANGELOG.md)
 
+[开源许可](LICENSE) · `Apache-2.0 OR GPL-3.0-only`
+
 ## 项目介绍
 
 Agent Runtime 是「知械造境」为 AI Agent 开发的本地任务运行工具。它把复杂任务的计划、执行记录和验收证据保存在本机，让不同会话、模型或操作者能接着上一次的进度工作。适用于工程研发、批量核验和需要人工审批的自动化流程。
@@ -204,3 +206,13 @@ python -B -m unittest discover -s tests -v
 新维护者从 [项目状态与交接](PROJECT-STATE.md) 开始，再按 [项目更新维护手册](MAINTENANCE.md) 定位模块、同步 Skill、运行回归、构建、发布或回滚。计量口径见 [MEASURE.md](MEASURE.md)。历史报告 [acceptance.md](reports/acceptance.md) 和 [benchmark.json](reports/benchmark.json) 仅代表各自测试时的结果。
 
 已发布的 pyz 内文档随版本固定，解包后可能缺少维护手册。请查阅 [GitHub 主分支维护手册](https://github.com/Saurono/agent-runtime/blob/main/MAINTENANCE.md) 获取最新交接说明。
+
+
+## 开源许可
+
+Agent Runtime 采用双许可，使用者可**任选一种**，按所选协议履行义务。
+
+- [Apache License 2.0](LICENSES/Apache-2.0.txt) 允许商用和闭源分发。分发时随附协议副本，标明修改，按协议保留适用的声明与归属信息。
+- [GNU GPL v3](LICENSES/GPL-3.0-only.txt) 仅限第 3 版，允许商用。分发受该协议覆盖的修改版时，须按 GPL v3 授权受覆盖的作品，并按规定提供对应源码。
+
+授权声明见 [LICENSE](LICENSE)。第三方组件沿用各自的许可。使用旧版发行包时，请同时核对该版本所附的声明和文件。

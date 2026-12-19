@@ -98,3 +98,12 @@ python -c "import sqlite3,sys,pathlib; c=sqlite3.connect(pathlib.Path(sys.argv[1
 附件摘要 / 备份与回滚验证
 已知限制 / 阻塞项 / 人工审批 / 下一步或结项
 ```
+
+
+## 授权与分发检查
+
+仓库采用 `Apache-2.0 OR GPL-3.0-only`。根目录 LICENSE 说明使用者可任选一种，LICENSES/ 存放两份协议全文。不得在更新中擅自改成 AND、单许可或 GPL 后续版本。
+
+- 接收外部代码前，确认贡献者有权按双许可贡献。检查依赖、二进制和复用材料的授权与归属，保留必要声明。
+- 下次发布前检查 build.py 的收录清单、src/storage.py 的导出路径、Skill 副本及 Windows 打包脚本。将 LICENSE 和两份协议全文随发行物分发，验证解包结果以及第三方通知。
+- v1.1.0 的原始标签和附件早于本次许可文件提交。不得假设旧包已内置新文件，也不要静默替换已验附件。
