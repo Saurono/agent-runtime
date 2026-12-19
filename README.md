@@ -1,53 +1,60 @@
 # 知械造境 · Agent Runtime 1.1.0
 [部署与验收](DEPLOYMENT.md) · [维护与回滚](MAINTENANCE.md) · [变更记录](CHANGELOG.md)
 
-先在源码根目录运行 python -B build.py，再在该目录试运行。旧 release 目录中的 v1.0.0 不会自动升级。Windows 全用户安装见部署指南。
+**Agent Runtime 默认全局使用。** Windows 全用户安装一次后，每个项目都能直接调用 `agent-runtime`。平时直接告诉 Agent 要完成什么，由 Agent 根据任务自动判断是否使用任务卡。无需逐项目安装，也无需每次指定 `$run-taskcards`。
 
-任务卡 v3 的本地运行工具。给 Agent 一个目标，先核对现状、分解成可独立验收的卡，把固定检查交给程序。运行记录保存在本机 SQLite。你可以只用命令行，也可以让支持 Skill 或 MCP 的客户端接入。Python 3.11 或以上，无须安装第三方 Python 包、Rust 或模型密钥。
+## 什么时候使用任务卡
 
-## 先试运行
+| 任务 | 默认处理方式 |
+|---|---|
+| 解释报错、查一个参数、修改一处文案 | 直接完成，不建卡、不初始化批次 |
+| 跨步骤交付、批量核验、多个 Agent 交接、需要断点恢复或独立复验 | 使用任务卡。先查已有批次，能接续就不重复建卡 |
+| 用户明确要求按卡推进 | 按要求使用任务卡，遵守项目已有约束 |
 
-在发布文件所在目录打开 PowerShell。以下命令使用临时工作副本，不操作真实设备，不调用任何模型。
+例如，同一个项目里，“解释这条测试失败信息”可以直接回答。“接着上次的进度，修复失败项并逐项复验”则先读取批次状态，只处理剩余项。无论是否用卡，关键操作仍按原有权限和审批规则执行。
 
-```powershell
-$AR = (Resolve-Path .\AgentRuntime-1.1.0.pyz).Path
-python -B $AR doctor
-python -B $AR demo
-```
+## Windows 快速开始
 
-预期读回 49、差额 4、release 为 false。A1 核对和 A2 报告完成，A3 留给人工。演示用一个脚本模拟了两个角色。请勿把这次模拟当成独立验收或工程放行。
-
-## 给 Agent 使用
-
-在已安装的项目里直接说下面这段话。不会识别 Skill 的客户端，也可以读取安装目录下的 SKILL.md，或使用后面的 MCP 接入方式。
-
-```text
-用 $run-taskcards 推进本项目。先读取当前状态和有效约束，核对已验成果，
-只处理剩余差额。能本地核验就直接核验。正式写入或外部动作按原审批权限执行。
-每次给我合格交付、证据、剩余卡点和实际消耗。无独立复核时保持待复验。
-```
-
-**给另一个项目安装**。先将 PowerShell 的当前目录切到目标项目，保留前面设置的绝对路径变量 $AR。以下命令只新建该项目里的 .agents/skills/run-taskcards，若目录存在就拒绝覆盖。不会改用户全局设置或自动联网。已经安装的项目不用重复执行。
+1. 已能运行 `agent-runtime` 的用户直接使用。首次安装请从 [v1.1.0 Release](https://github.com/Saurono/agent-runtime/releases/tag/v1.1.0) 下载 `AgentRuntime-1.1.0-Setup.zip`，核对校验值后解压。安装包使用全用户 Python 3.13（`C:\Program Files\Python313\python.exe`）。以普通用户运行 `Install.cmd`，按提示确认提权。源码部署和单文件用法见[部署指南](DEPLOYMENT.md)。
+2. 注销并重新登录后，在任意目录打开 PowerShell 验证。演示使用临时工作副本，不调用模型或真实设备。
 
 ```powershell
-python -B $AR install .
+agent-runtime --version
+agent-runtime doctor
+agent-runtime demo
 ```
 
-客户端是否自动发现项目 Skill 取决于它的加载机制。支持直接指定路径时可引用该项目下的 .agents/skills/run-taskcards/SKILL.md。迁移或卸载前先备份各批次。只移走当前项目安装的 run-taskcards 目录即可停用该项目副本，不涉及数据库。
+预期版本为 1.1.0，`ready` 为 true。演示保存 49 项、剩余 4 项，`release` 为 false，A3 等待人工处理。演示模拟了两个角色，不能作为工程放行依据。
 
-## 从新批次开始
+## 让 Agent 跨项目自动判断
+
+自动判断由 Agent 根据已加载的规则完成。系统安装提供全局命令，客户端如何加载规则取决于其配置。已有全局任务卡规则的客户端沿用现有配置即可。
+
+支持用户级 Skill 的客户端可在当前用户下接入一次。以下命令将规则放到 `$HOME\.agents\skills\run-taskcards`，已有目录不会被覆盖。按客户端要求重新加载。
+
+```powershell
+agent-runtime install $HOME
+```
+
+也可以在客户端的全局指令中写明：
+
+> 简单任务直接完成。需要拆分验收、批量核验、断点接续或跨 Agent 交接时，自动使用 run-taskcards。先核对当前项目和已有进度，保留人工审批边界。
+
+仅在需要随仓库分发独立规则时，才在项目根目录执行 `agent-runtime install .`。该命令只复制项目 Skill。各项目的计划、SQLite 状态与证据分别存放，不放进全局安装目录。
+
+## 需要任务卡时再创建批次
 
 可在空闲目录完成下列练习。new 默认使用只读示例，不复用旧工程。trial 已存在就换一个新目录名。
 
 ```powershell
-python -B $AR new trial
+agent-runtime new trial
 $P = (Resolve-Path .\trial\plan.json).Path
-python -B $AR task $P lint
-python -B $AR task $P init
-python -B $AR brief $P
+agent-runtime task $P lint
+agent-runtime task $P init
+agent-runtime brief $P
 ```
 
-操作真实任务时，先让主控按示例编制独立的 JSON 计划。使用 `python -B $AR new batch-01 --template .\my-plan.json` 创建目录，把必要输入的副本放在 work 中，然后 lint 和 init。不要直接把正式仓库作为 work。初始化后，计划或源材料改变应开新批次并保留旧库，不能用重建数据库擦除失败历史。
+操作真实任务时，先让主控按示例编制独立的 JSON 计划。使用 `agent-runtime new batch-01 --template .\my-plan.json` 创建目录，把必要输入的副本放在 work 中，然后 lint 和 init。不要直接把正式仓库作为 work。初始化后，计划或源材料改变应开新批次并保留旧库，不能用重建数据库擦除失败历史。
 
 | 文件 | 用途 |
 |---|---|
@@ -58,7 +65,7 @@ python -B $AR brief $P
 
 ### 计划怎么写
 
-导出源码后参照 src/examples/plan.json 和 src/plan.schema.json。命令 `python -B $AR schema` 也能直接输出结构。lint 还会查环、缺依赖、多写者、重复断言和越界路径。
+导出源码后参照 src/examples/plan.json 和 src/plan.schema.json。命令 `agent-runtime schema` 也能直接输出结构。lint 还会查环、缺依赖、多写者、重复断言和越界路径。
 
 | 字段 | 约定 |
 |---|---|
@@ -88,14 +95,14 @@ python -B $AR brief $P
 
 ```powershell
 # 执行者
-python -B $AR task $P auto A1 --actor checker
+agent-runtime task $P auto A1 --actor checker
 # 主控独立读回并确认后，用实际运行号替换 RUN_A1
-python -B $AR task $P verify RUN_A1 --actor lead
+agent-runtime task $P verify RUN_A1 --actor lead
 # 下一张执行卡
-python -B $AR task $P claim A2 --actor worker
+agent-runtime task $P claim A2 --actor worker
 ```
 
-执行者按返回卡片中的约束修改 work 下的指定文件，完成后运行 `python -B $AR task $P submit RUN_A2 --actor worker`。如有可信计量，可以附加 --tokens 加本次实际值。收到 review 后等待主控。主控重新检查版本、文件、测试和反例。如有 review 条目，按本次实际数据创建 proof.json，不能直接使用以下示意值。
+执行者按返回卡片中的约束修改 work 下的指定文件，完成后运行 `agent-runtime task $P submit RUN_A2 --actor worker`。如有可信计量，可以附加 --tokens 加本次实际值。收到 review 后等待主控。主控重新检查版本、文件、测试和反例。如有 review 条目，按本次实际数据创建 proof.json，不能直接使用以下示意值。
 
 ```json
 {
@@ -111,9 +118,9 @@ python -B $AR task $P claim A2 --actor worker
 }
 ```
 
-使用 `python -B $AR task $P verify RUN_A2 --actor lead --proof .\trial\proof.json`。复核中发现异常，用 reject 记录原因和证据。审批与验收分离，外部操作没有自动放行入口。
+使用 `agent-runtime task $P verify RUN_A2 --actor lead --proof .\trial\proof.json`。复核中发现异常，用 reject 记录原因和证据。审批与验收分离，外部操作没有自动放行入口。
 
-| 需要做什么 | 接在 python -B $AR task $P 后的命令 |
+| 需要做什么 | 接在 agent-runtime task $P 后的命令 |
 |---|---|
 | 确认旧进程已停后留断点 | stop RUN --actor worker --reason interrupted --note 已保存部分结果 |
 | 主控退回 | reject RUN --actor lead --reason quality --note 实际异常 |
@@ -128,9 +135,9 @@ python -B $AR task $P claim A2 --actor worker
 批次初始化后生成单个角色的客户端配置片段。把返回内容交给对应的客户端，不要把主控权限交给执行者。每个实例绑定唯一计划、角色和身份。客户端格式不同时，使用其本地 stdio 配置中的 command 和 args。config 仅输出文本，不修改其他软件的配置。
 
 ```powershell
-python -B $AR config $P --role worker --actor worker1
-python -B $AR config $P --role lead --actor lead
-python -B $AR config $P --role viewer --actor observer
+agent-runtime config $P --role worker --actor worker1
+agent-runtime config $P --role lead --actor lead
+agent-runtime config $P --role viewer --actor observer
 ```
 
 - viewer 只查看队列。worker 可自动核对、领卡、取本卡、提交或停止自身执行。lead 可检查、复验、退回、补录、停止或批准重试。
@@ -141,11 +148,11 @@ python -B $AR config $P --role viewer --actor observer
 ## 减少输入与核算成本
 
 ```powershell
-python -B $AR focus .\trial\plan.json --match release --limit 4
-python -B $AR focus .\旧卡目录 --scan capture
-python -B $AR meter usage .\本次执行.events.jsonl
-python -B $AR meter deepseek .\单次用量.json
-python -B $AR meter compare .\配对实验.jsonl
+agent-runtime focus .\trial\plan.json --match release --limit 4
+agent-runtime focus .\旧卡目录 --scan capture
+agent-runtime meter usage .\本次执行.events.jsonl
+agent-runtime meter deepseek .\单次用量.json
+agent-runtime meter compare .\配对实验.jsonl
 ```
 
 旧卡扫描方式有 capture、zhixie、dispatch，只提示结构缺口，不自动迁移权限。命中行包含行号、起始列、原始长度和摘录。clipped 或 next 表示仍有信息需要定位。计量细则见 MEASURE.md。缓存输入已计入总输入。缺测标未知，不能用父会话累计值填补。启用 token 上限时，未计量的执行会暂停新卡，已完成产物仍能复核。工具不代替模型服务的配额守卫，也不主动终止运行中的任务。
@@ -153,7 +160,7 @@ python -B $AR meter compare .\配对实验.jsonl
 ## 导出源码与复测
 
 ```powershell
-python -B $AR unpack RuntimeSource
+agent-runtime unpack RuntimeSource
 Set-Location -LiteralPath .\RuntimeSource
 python -B src/runtime.py doctor
 python -B src/runtime.py bench
