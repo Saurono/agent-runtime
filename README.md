@@ -1,7 +1,7 @@
-# 知械造境 · Agent Runtime 1.0.0
+# 知械造境 · Agent Runtime 1.1.0
 [部署与验收](DEPLOYMENT.md) · [维护与回滚](MAINTENANCE.md) · [变更记录](CHANGELOG.md)
 
-源码仓库中的单文件程序位于 release 目录。运行下面的示例前请进入该目录。
+先在源码根目录运行 python -B build.py，再在该目录试运行。旧 release 目录中的 v1.0.0 不会自动升级。Windows 全用户安装见部署指南。
 
 任务卡 v3 的本地运行工具。给 Agent 一个目标，先核对现状、分解成可独立验收的卡，把固定检查交给程序。运行记录保存在本机 SQLite。你可以只用命令行，也可以让支持 Skill 或 MCP 的客户端接入。Python 3.11 或以上，无须安装第三方 Python 包、Rust 或模型密钥。
 
@@ -10,7 +10,7 @@
 在发布文件所在目录打开 PowerShell。以下命令使用临时工作副本，不操作真实设备，不调用任何模型。
 
 ```powershell
-$AR = (Resolve-Path .\AgentRuntime-1.0.0.pyz).Path
+$AR = (Resolve-Path .\AgentRuntime-1.1.0.pyz).Path
 python -B $AR doctor
 python -B $AR demo
 ```

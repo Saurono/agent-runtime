@@ -17,7 +17,7 @@ def build(skill,out):
             raise ValueError(f"Skill source drift: {n}")
     for n in ("SKILL.md","agents/openai.yaml","references/operations.md"):
         entries["skill/"+n]=(base/n).read_bytes()
-    for n in ("build.py","README.md","MEASURE.md","PROJECT-STATE.md","native/compile.ps1","native/lines.rs",
+    for n in ("windows_install.py","DEPLOYMENT.md","tests/test_windows_install.py","build.py","README.md","MEASURE.md","PROJECT-STATE.md","native/compile.ps1","native/lines.rs",
               "native/ar_lines.dll","tests/test_meter.py","tests/test_tc.py","tests/test_runtime.py",
               "reports/benchmark.json","reports/acceptance.md"):
         entries[n]=(BASE/n).read_bytes()

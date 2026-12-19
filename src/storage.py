@@ -3,7 +3,7 @@ import os, sys, zipfile, json, shutil
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
-VERSION="1.0.0"
+VERSION="1.1.0"
 
 def bundled():
     return not HERE.is_dir() and zipfile.is_zipfile(sys.argv[0])
@@ -48,7 +48,7 @@ def export(dest,skill=False):
                 if src.startswith(("tests/","native/","reports/")) or src in ("__main__.py","build.py"): continue
                 dst="scripts/"+src
             else:
-                dst=src if src.startswith(("native/","tests/","reports/")) or src in ("README.md","MEASURE.md","build.py","PROJECT-STATE.md") else "src/"+src
+                dst=src if src.startswith(("native/","tests/","reports/")) or src in ("windows_install.py","DEPLOYMENT.md","README.md","MEASURE.md","build.py","PROJECT-STATE.md") else "src/"+src
             if not skill and src=="native/ar_lines.dll":
                 listing[".agents/skills/run-taskcards/native/ar_lines.dll"]=src
             if not skill and dst.startswith("src/") and src!="__main__.py":
