@@ -1,7 +1,11 @@
-# 知械造境 · Agent Runtime 1.1.0
+# 知械造境 · Agent Runtime 1.2.0
 [部署与验收](DEPLOYMENT.md) · [项目更新维护手册](MAINTENANCE.md) · [项目状态与交接](PROJECT-STATE.md) · [变更记录](CHANGELOG.md)
 
 [开源许可](LICENSE) · `GPL-3.0-only`
+
+## 本地网页看板
+
+双击 Board.cmd 或运行 `agent-runtime board serve --codex` 打开三栏看板。支持并行任务、脚本状态、Token 曲线、Codex 额度快照和人工审批。请保密完整链接。按项目、阶段、任务逐级查看执行卡。首次使用可先运行 `agent-runtime board serve --demo`。见 [登记与接续示例](BOARD.md)。
 
 ## 项目介绍
 
@@ -23,7 +27,7 @@ Agent Runtime 是「知械造境」为 AI Agent 开发的本地任务运行工�
 
 **Agent Runtime 默认全局使用。** Windows 全用户安装一次后，每个项目都能直接调用 `agent-runtime`。平时直接告诉 Agent 要完成什么，由 Agent 根据任务自动判断是否使用任务卡。无需逐项目安装，也无需每次指定 `$run-taskcards`。
 
-运行时不会常驻后台、自动扫描所有项目或主动调用模型。工具版本为 1.1.0，任务卡计划协议仍为 v3。
+仅显式启动 board 时提供本地网页。运行时不会常驻后台、自动扫描所有项目或主动调用模型。工具版本为 1.2.0，任务卡计划协议仍为 v3。
 
 ## 什么时候使用任务卡
 
@@ -37,7 +41,7 @@ Agent Runtime 是「知械造境」为 AI Agent 开发的本地任务运行工�
 
 ## Windows 快速开始
 
-1. 已能运行 `agent-runtime` 的用户直接使用。首次安装请从 [v1.1.0 Release](https://github.com/Saurono/agent-runtime/releases/tag/v1.1.0) 下载 `AgentRuntime-1.1.0-Setup.zip`，核对校验值后解压。安装包使用全用户 Python 3.13（`C:\Program Files\Python313\python.exe`）。以普通用户运行 `Install.cmd`，按提示确认提权。源码部署和单文件用法见[部署指南](DEPLOYMENT.md)。
+1. 已能运行 `agent-runtime` 的用户直接使用。首次安装使用随附的 `AgentRuntime-1.2.0-Setup.zip`，核对校验值后解压。安装包使用全用户 Python 3.13（`C:\Program Files\Python313\python.exe`）。以普通用户运行 `Install.cmd`，按提示确认提权。源码部署和单文件用法见[部署指南](DEPLOYMENT.md)。
 2. 注销并重新登录后，在任意目录打开 PowerShell 验证。演示使用临时工作副本，不调用模型或真实设备。
 
 ```powershell
@@ -46,7 +50,7 @@ agent-runtime doctor
 agent-runtime demo
 ```
 
-预期版本为 1.1.0，`ready` 为 true。演示保存 49 项、剩余 4 项，`release` 为 false，A3 等待人工处理。演示模拟了两个角色，不能作为工程放行依据。
+预期版本为 1.2.0，`ready` 为 true。演示保存 49 项、剩余 4 项，`release` 为 false，A3 等待人工处理。演示模拟了两个角色，不能作为工程放行依据。
 
 ## 让 Agent 跨项目自动判断
 
@@ -69,9 +73,9 @@ agent-runtime install $HOME
 | 场景 | 操作 |
 |---|---|
 | 换项目或继续旧批次 | 切到对应工作目录，先用 `agent-runtime brief .\trial\plan.json` 核对进度。替换为实际计划路径，避免重复初始化 |
-| 找不到命令或版本不对 | 运行 `Get-Command agent-runtime -All`。Windows 全用户安装默认命中 `C:\Program Files\AgentRuntime-1.1.0\agent-runtime.cmd`。刷新登录环境并检查旧入口 |
+| 找不到命令或版本不对 | 运行 `Get-Command agent-runtime -All`。Windows 全用户安装默认命中 `C:\Program Files\AgentRuntime-1.2.0\agent-runtime.cmd`。刷新登录环境并检查旧入口 |
 | 命令可用但 Agent 没有接续任务 | 检查客户端加载的全局规则、项目约束与批次路径。MCP 服务按计划和角色绑定，换批次后更新配置 |
-| 只需单文件或使用 Linux | 下载同版本 Release 的 pyz。用 Python 3.11+ 执行 `python3 -B AgentRuntime-1.1.0.pyz doctor`，其他子命令同理。仓库 `release/` 保留旧版文件 |
+| 只需单文件或使用 Linux | 使用同版本 pyz。用 Python 3.11+ 执行 `python3 -B AgentRuntime-1.2.0.pyz doctor`，其他子命令同理。仓库 `release/` 保留旧版文件 |
 | 升级、回滚或卸载 | 先停止写入并备份整个批次，按[部署指南](DEPLOYMENT.md)操作。系统程序、用户 Skill 和各批次数据分开维护 |
 
 ## 需要任务卡时再创建批次

@@ -41,6 +41,9 @@ def config(path,role,actor):
     return {"mcpServers":{"taskcards-"+role:{"command":sys.executable,"args":args}}}
 
 def main(argv):
+    if argv and argv[0]=="board":
+        import board
+        return board.main(argv[1:])
     if argv and argv[0] in ("task","focus","meter"):
         module={"task":"tc","focus":"focus","meter":"meter"}[argv[0]]
         sys.argv=[sys.argv[0]+" "+argv[0]]+argv[1:]
@@ -49,7 +52,7 @@ def main(argv):
     parser=argparse.ArgumentParser(description=__doc__,prog="AgentRuntime")
     parser.add_argument("--version",action="version",version=VERSION)
     cmd=parser.add_subparsers(dest="cmd")
-    for option,help in (("doctor","环境与内核自检"),("demo","全程离线演示"),("bench","日志筛选基准"),("schema","输出计划 JSON Schema"),
+    for option,help in (("board","项目总表与本地网页看板"),("doctor","环境与内核自检"),("demo","全程离线演示"),("bench","日志筛选基准"),("schema","输出计划 JSON Schema"),
                         ("task","PLAN ACTION [ID/RUN] [--actor NAME]，用 task --help"),
                         ("focus","按需提取日志或检查旧卡，用 focus --help"),
                         ("meter","核对用量和配对指标，用 meter --help")):

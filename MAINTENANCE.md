@@ -107,3 +107,8 @@ python -c "import sqlite3,sys,pathlib; c=sqlite3.connect(pathlib.Path(sys.argv[1
 - 接收外部代码前，确认贡献者有权按 GPL-3.0-only 贡献。检查依赖、二进制和复用材料的授权与归属，保留必要声明。
 - 下次发布前检查 build.py 的收录清单、src/storage.py 的导出路径、Skill 副本及 Windows 打包脚本。随发行物附带 LICENSE 和版权声明，并按 GPL v3 提供相应版本的完整对应源码，验证解包结果以及第三方通知。
 - v1.1.0 的原始标签和附件早于本次许可文件提交。不得假设旧包已内置新文件，也不要静默替换已验附件。
+
+
+## v1.2.0 看板维护
+
+src/board.py 管理本地索引、汇总和 HTTP，src/board_ui.py 内置页面。同步到 Skill scripts 后构建。tc.run 的 inspect 只读路径须维持 mode=ro 和计划摘要核对，不调用会写入冻结记录的 status。src/dashboard.py 管理脚本存活、用量与额度快照。保持审批版本检测和人工执行边界，禁止记录完整链接。测试 tests/test_dashboard.py、tests/test_board.py、tests/test_windows_install.py，并用 Python tests/board_smoke.py 候选.pyz 测本地 HTTP 和前端脚本（测试机需 Node 18+，使用最小 DOM，不能代替浏览器目视验收）。安装前核对升级后命令优先级，保留用户数据和原 Skill。新包装脚本见 packaging/。

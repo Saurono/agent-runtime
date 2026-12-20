@@ -10,12 +10,19 @@ spec.loader.exec_module(installer)
 class InstallTests(unittest.TestCase):
     def test_round_trip(self):
         old = r"%SystemRoot%;C:\Other;;C:\Tools"
-        folder = r"C:\Program Files\AgentRuntime-1.1.0"
+        folder = r"C:\Program Files\AgentRuntime-1.2.0"
         new = installer.edit_path(old, folder)
         self.assertEqual(new, old + ";" + folder)
         self.assertEqual(installer.edit_path(new, folder), new)
         self.assertEqual(installer.edit_path(new, folder, True), old)
         self.assertEqual(installer.edit_path("", folder), folder)
 
+    def test_upgrade_rollback(self):
+        old = r"C:\Other;C:\Program Files\AgentRuntime-1.1.0;C:\Tools"
+        folder = r"C:\Program Files\AgentRuntime-1.2.0"
+        new = installer.edit_path(old, folder)
+        self.assertEqual(new.split(";")[1],folder)
+        self.assertEqual(installer.edit_path(new,folder,True),old)
+
     def test_version(self):
-        self.assertEqual(installer.VERSION, "1.1.0")
+        self.assertEqual(installer.VERSION, "1.2.0")

@@ -36,10 +36,17 @@ def strings(v, n=180):
 def name_ok(s):
     return string(s,48) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*",s)
 
+def reserved(part):
+    import ntpath
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(part)
+    return PureWindowsPath(part).is_reserved()
+
+
 def safe(s):
     need(string(s,220) and not re.search(r'[\\:*?"<>|\x00-\x1f]',s), f"路径非法 {s}")
     for part in s.split("/"):
-        need(part and part[-1] not in " ." and not PureWindowsPath(part).is_reserved()
+        need(part and part[-1] not in " ." and not reserved(part)
              and part.casefold() not in {".git",".svn",".hg"},f"只允许普通相对文件 {s}")
     return s
 
@@ -179,7 +186,8 @@ def selection(cards,states,limit):
         deps=[j for j in c["need"] if states[j]["state"]!="done"]
         clashes=sorted({x for j in running+ready for x in intersect(c,cards[j])})
         if deps: held[i]={"depends":deps}
-        elif c["mode"]=="external": held[i]={"approval":"只转人工，程序不执行外部动作"}
+        elif c["mode"]=="external":
+            held[i]={"decision":s["decision"]} if s.get("decision") else {"approval":"只转人工，程序不执行外部动作"}
         elif waiting: held[i]={"review_first":waiting}
         elif clashes: held[i]={"conflict":clashes}
         elif len(running+ready)>=limit: held[i]={"capacity":limit}
@@ -190,7 +198,7 @@ def selection(cards,states,limit):
 def signature(c,files):
     return sha({p:files.get(p) for p in c["write"]+c["read"]})
 
-def run(path, action, key="", actor="", reason="", note="", proof="", delta="", tokens=None):
+def run(path, action, key="", actor="", reason="", note="", proof="", delta="", tokens=None, *, expected=None):
     path=Path(path).resolve(strict=True)
     root=path.parent/"work"
     plan=load(path)
@@ -200,10 +208,16 @@ def run(path, action, key="", actor="", reason="", note="", proof="", delta="", 
     db=path.parent/"state.sqlite3"
     need(not db.is_symlink() and (not db.exists() or db.lstat().st_nlink==1),"状态库链接异常")
     need(action=="init" or db.is_file(),"先执行 init")
-    with contextlib.closing(sqlite3.connect(db,timeout=10)) as con, con:
-        con.execute("BEGIN IMMEDIATE")
-        con.execute("CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY,data TEXT NOT NULL)")
-        con.execute("CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, entry TEXT NOT NULL)")
+    inspect_only = action == "inspect"
+    if inspect_only:
+        need(expected == sha(plan), "登记计划已变化")
+        connection = sqlite3.connect(db.as_uri()+"?mode=ro", uri=True, timeout=1)
+    else:
+        connection = sqlite3.connect(db,timeout=10)
+    with contextlib.closing(connection) as con, con:
+        con.execute("BEGIN" if inspect_only else "BEGIN IMMEDIATE")
+        if not inspect_only: con.execute("CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY,data TEXT NOT NULL)")
+        if not inspect_only: con.execute("CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, entry TEXT NOT NULL)")
         last=con.execute("SELECT data FROM snapshot WHERE id=1").fetchone()
         if action=="history":
             return [json.loads(row[0]) for row in con.execute("SELECT entry FROM events ORDER BY seq")]
@@ -234,6 +248,7 @@ def run(path, action, key="", actor="", reason="", note="", proof="", delta="", 
         drift=[p for p in set(files)|set(ctx["current"]) if p not in live and files.get(p)!=ctx["current"].get(p)]
         if drift and not ctx.get("freeze"):
             ctx["freeze"]=dict(reason="scope",paths=sorted(drift)[:8],total=len(drift))
+            if inspect_only: return dict(frozen=ctx["freeze"])
             return save(dict(frozen=ctx["freeze"]))
         if ctx.get("freeze"):
             return {"frozen":ctx["freeze"]}
@@ -254,7 +269,20 @@ def run(path, action, key="", actor="", reason="", note="", proof="", delta="", 
             for j in view["next"]: view["held"][j]={"budget":gate}
             view["next"]=[]
         if action=="next": return view
-        if action=="status": return {"project":plan["project"],"states":states,**view}
+        if action in ("inspect","decision"):
+            revision=sha(ctx)
+            if action=="decision":
+                need(expected==(sha(plan),revision),"状态已变化，请刷新后重新核对")
+                need(key in cards and cards[key]["mode"]=="external" and
+                     "approval" in view["held"].get(key,{}),"不在待审批队列")
+                need(not view["running"] and not view["review"] and not gate,"先完成当前执行与复核并核对预算")
+                need(actor=="local-operator" and reason in ("approve","reject") and string(note,300),"审批参数不完整")
+                decision=dict(choice=reason,note=note,actor=actor,at=int(time.time()),revision=revision)
+                states[key]["decision"]=decision
+                return save(dict(id=key,decision=decision))
+            from dashboard import timeline
+            view.update(revision=revision,points=timeline(con))
+        if action in ("status","inspect"): return {"project":plan["project"],"states":states,**view}
         need(name_ok(actor),"请用 --actor 标明实际执行者或验收者")
         if tokens is not None:
             need(action in ("submit","stop","account") and type(tokens) is int and 0<=tokens<=10**12,"计量值无效")

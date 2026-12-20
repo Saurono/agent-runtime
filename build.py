@@ -10,14 +10,14 @@ def build(skill,out):
     base=Path(skill).resolve()
     entries={}
     for n in ("__main__.py","runtime.py","accelerate.py","benchmark.py","demo.py","focus.py",
-              "meter.py","server.py","storage.py","tc.py","plan.schema.json","pairs.demo.jsonl",
+              "board.py","dashboard.py","board_ui.py","meter.py","server.py","storage.py","tc.py","plan.schema.json","pairs.demo.jsonl",
               "examples/plan.json","examples/work/readback.json"):
         entries[n]=(BASE/"src"/n).read_bytes()
         if n!="__main__.py" and entries[n]!=(base/"scripts"/n).read_bytes():
             raise ValueError(f"Skill source drift: {n}")
     for n in ("SKILL.md","agents/openai.yaml","references/operations.md"):
         entries["skill/"+n]=(base/n).read_bytes()
-    for n in ("windows_install.py","DEPLOYMENT.md","tests/test_windows_install.py","build.py","README.md","MEASURE.md","PROJECT-STATE.md","native/compile.ps1","native/lines.rs",
+    for n in ("tests/test_dashboard.py","tests/board_smoke.py","tests/board_smoke.cjs","BOARD.md","LICENSE","MAINTENANCE.md","CHANGELOG.md","tests/test_board.py","windows_install.py","DEPLOYMENT.md","tests/test_windows_install.py","build.py","README.md","MEASURE.md","PROJECT-STATE.md","native/compile.ps1","native/lines.rs",
               "native/ar_lines.dll","tests/test_meter.py","tests/test_tc.py","tests/test_runtime.py",
               "reports/benchmark.json","reports/acceptance.md"):
         entries[n]=(BASE/n).read_bytes()

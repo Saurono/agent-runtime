@@ -1,3 +1,7 @@
+# Agent Runtime v1.2.0 · 本地候选版
+
+来源 main 7016b1d96af3904e4db1d671557a06a282410121673d298ce69ed6fa0506a7e8。看板操作见 BOARD.md。全局命令、按需建卡、任务卡 v3、审批边界保持不变。应用源码由 v1.1.0 验收包导出，文档与许可从当前 main 更新。正式发布和新版本系统安装须另行确认。以下为历史基线。
+
 # Agent Runtime v1.1.0 · 项目交接
 
 **2026-12-19 已结项。** Windows 系统级部署和普通权限实机验收已完成。[正式发布](https://github.com/Saurono/agent-runtime/releases/tag/v1.1.0) 对应提交 `2955e2384f481326a31a2f9f4fe71bccf6192b49e9dadf7eb632dd96c83603fb`。之后的文档修订保留在 main，未改动原标签或附件。

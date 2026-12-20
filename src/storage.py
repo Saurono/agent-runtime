@@ -3,7 +3,7 @@ import os, sys, zipfile, json, shutil
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
-VERSION="1.1.0"
+VERSION="1.2.0"
 
 def bundled():
     return not HERE.is_dir() and zipfile.is_zipfile(sys.argv[0])
@@ -41,14 +41,17 @@ def export(dest,skill=False):
             if src.startswith("native/") and src.endswith("ar_lines.dll") and skill:
                 listing["native/ar_lines.dll"]=src
                 continue
+            if skill and src=="LICENSE":
+                listing["LICENSE"]=src
+                continue
             if src.startswith("skill/"):
                 dst=src[6:] if skill else ".agents/skills/run-taskcards/"+src[6:]
             elif skill:
                 if not (src.endswith(".py") or src.startswith("examples/") or src in ("plan.schema.json","pairs.demo.jsonl")): continue
-                if src.startswith(("tests/","native/","reports/")) or src in ("__main__.py","build.py"): continue
+                if src=="windows_install.py" or src.startswith(("tests/","native/","reports/")) or src in ("__main__.py","build.py"): continue
                 dst="scripts/"+src
             else:
-                dst=src if src.startswith(("native/","tests/","reports/")) or src in ("windows_install.py","DEPLOYMENT.md","README.md","MEASURE.md","build.py","PROJECT-STATE.md") else "src/"+src
+                dst=src if src.startswith(("native/","tests/","reports/")) or src in ("BOARD.md","LICENSE","MAINTENANCE.md","CHANGELOG.md","windows_install.py","DEPLOYMENT.md","README.md","MEASURE.md","build.py","PROJECT-STATE.md") else "src/"+src
             if not skill and src=="native/ar_lines.dll":
                 listing[".agents/skills/run-taskcards/native/ar_lines.dll"]=src
             if not skill and dst.startswith("src/") and src!="__main__.py":

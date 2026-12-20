@@ -2,7 +2,7 @@
 import argparse, ctypes, hashlib, json, os, subprocess, sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 APP = "AgentRuntime-" + VERSION + ".pyz"
 
 
@@ -12,7 +12,16 @@ def edit_path(value, folder, remove=False):
     matches = [norm(p) == norm(folder) for p in parts]
     if remove:
         return ";".join(p for p, hit in zip(parts, matches) if not hit)
-    return value if any(matches) else ";".join(parts + [folder])
+    if any(matches):
+        return value
+    # Prefer the newer entry only over previously installed runtime versions.
+    import re
+    for i, part in enumerate(parts):
+        if (os.path.dirname(norm(part)) == os.path.dirname(norm(folder)) and
+                re.fullmatch(r"agentruntime-\d+\.\d+\.\d+", os.path.basename(norm(part)), re.I)):
+            parts.insert(i, folder)
+            return ";".join(parts)
+    return ";".join(parts + [folder])
 
 
 def check(app):
