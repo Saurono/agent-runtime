@@ -1,4 +1,7 @@
 import importlib.util
+import posixpath
+from types import SimpleNamespace
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 
@@ -23,6 +26,15 @@ class InstallTests(unittest.TestCase):
         new = installer.edit_path(old, folder)
         self.assertEqual(new.split(";")[1],folder)
         self.assertEqual(installer.edit_path(new,folder,True),old)
+
+    def test_windows_path_on_posix_host(self):
+        old = r'C:\Other\AgentRuntime-1.0.0;"c:/PROGRAM FILES/AgentRuntime-1.1.0";;C:\Tools'
+        folder = r"C:\Program Files\AgentRuntime-1.2.0"
+        with patch.object(installer, "os", SimpleNamespace(path=posixpath)):
+            new = installer.edit_path(old, folder)
+            self.assertEqual(new, old.replace(';"', ';' + folder + ';"'))
+            self.assertEqual(installer.edit_path(new, folder.lower()), new)
+            self.assertEqual(installer.edit_path(new, folder, True), old)
 
     def test_version(self):
         self.assertEqual(installer.VERSION, "1.2.0")

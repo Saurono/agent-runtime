@@ -1,5 +1,6 @@
 """Install the reviewed zipapp for all Windows users. Run with python -I."""
 import argparse, ctypes, hashlib, json, os, subprocess, sys
+import ntpath
 from pathlib import Path
 
 VERSION = "1.2.0"
@@ -8,7 +9,8 @@ APP = "AgentRuntime-" + VERSION + ".pyz"
 
 def edit_path(value, folder, remove=False):
     parts = value.split(";") if value else []
-    norm = lambda s: os.path.normcase(os.path.normpath(s.strip().strip('"')))
+    # PATH entries belong to Windows even when tests run on a POSIX host.
+    norm = lambda s: ntpath.normcase(ntpath.normpath(s.strip().strip('"')))
     matches = [norm(p) == norm(folder) for p in parts]
     if remove:
         return ";".join(p for p, hit in zip(parts, matches) if not hit)
@@ -17,8 +19,8 @@ def edit_path(value, folder, remove=False):
     # Prefer the newer entry only over previously installed runtime versions.
     import re
     for i, part in enumerate(parts):
-        if (os.path.dirname(norm(part)) == os.path.dirname(norm(folder)) and
-                re.fullmatch(r"agentruntime-\d+\.\d+\.\d+", os.path.basename(norm(part)), re.I)):
+        if (ntpath.dirname(norm(part)) == ntpath.dirname(norm(folder)) and
+                re.fullmatch(r"agentruntime-\d+\.\d+\.\d+", ntpath.basename(norm(part)), re.I)):
             parts.insert(i, folder)
             return ";".join(parts)
     return ";".join(parts + [folder])
